@@ -26,7 +26,7 @@ Calibration selected the lowest threshold from each model's predeclared grid for
 
 ## Python benchmark results
 
-The exact `research.observed_cohort` command was executed in GitHub Actions on commit `c6209afe`; the [research workflow](https://github.com/HuLaxx/BCPD/actions/runs/42411988972) succeeded. It also passed 37 Python unit tests. The independent first-pass calculation matched each Python count, threshold, and test alarm date.
+The exact `research.observed_cohort` command was executed in GitHub Actions on commit `36c0b0ac`; the [research workflow](https://github.com/HuLaxx/BCPD/actions/runs/42411988972) succeeded. It also passed 37 Python unit tests. The independent first-pass calculation matched each Python count, threshold, and test alarm date.
 
 | Market | Detector | Threshold | Calibration alerts / allowed | Held-out alerts | Annualized held-out alarm count |
 |---|---|---:|---:|---:|---:|
