@@ -1,85 +1,54 @@
-# BCPD One — Regime Intelligence
+# BCPD · Regime Shift Lab
 
-Research-grade Bayesian change-point exploration across nine national equity indices and a selected five-cryptocurrency cohort.
+A browser lab for finding regime shifts in market returns with Bayesian online change-point detection (BOCPD). Pick a few stock indices or cryptocurrencies, run the model, and see where the return process most likely changed.
 
-## Architecture
+## What you can do
 
-- **Next.js App Router / React / TypeScript**: a production-oriented modular application.
-- **Tailwind CSS v4 + bespoke dark design system**: responsive research workspace.
-- **Recharts**: interactive observed weekly log returns and posterior reset probabilities.
-- **TypeScript research domain** in `lib/analysis.ts`: Gaussian mean-shift BOCPD, nine-setting hazard/noise sensitivity, sample volatility, pairwise correlations and shared shift-event clustering.
-- **Node.js route handler** at `/api/markets`: source-attributed historical chart responses from the existing whitelisted Yahoo Finance adapter, with optional one-year CoinGecko Demo fallback.
-- **Classic Bayesian laboratory** preserved at `/lab.html` and original research implementation retained in `site/` for reproducibility.
-- **CI checks**: original numerical tests, new TypeScript research tests, type checking, linting and Next.js production build.
+1. Choose from nine national equity indices and five cryptocurrencies, a date range and the model settings.
+2. Run the study. The app fetches historical closes, converts them to weekly log returns, and runs a Gaussian mean-shift BOCPD.
+3. Look at the posterior reset probabilities, the breaks that hold up across nine hazard/noise settings, before-and-after summaries around each break, pairwise correlations and rolling volatility.
+4. Export the results as CSV or a versioned JSON report.
+5. If a data provider is down, upload your own `date,close` CSV instead. It never leaves the browser.
 
-### Run locally
+You can also save up to 30 named study presets. They're kept in browser storage, and uploaded CSV data isn't included.
 
-Requires Node.js 20.9 or newer, with package registry access.
+## How it's built
+
+- Next.js App Router, React and TypeScript, styled with Tailwind CSS 4
+- The model and statistics live in [`lib/analysis.ts`](lib/analysis.ts) and are tested on their own
+- Charts use Recharts
+- `/api/markets` fetches history from Yahoo Finance, with CoinGecko as a fallback for crypto (one year, needs `COINGECKO_DEMO_API_KEY`). No more than three requests run upstream at once.
+- `/methodology` explains the assumptions, and the original lab is still at `/lab.html`
+- CI runs the numerical tests, the TypeScript tests, type checks, lint and a production build
+
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Run it locally
+
+Needs Node 20.9+.
 
 ```bash
 npm install
-npm run dev
-# visit http://localhost:3000
+npm run dev        # http://localhost:3000
+npm run verify     # tests, type check, lint and build
 ```
 
-```bash
-npm run verify
-```
+## Things to know
 
-### Working workflow
+- **The analysis is retrospective.** The noise variance is estimated from the whole series, so the model sees the future, and this isn't a real-time predictor.
+- **The probabilities depend on the model.** Agreement across settings shows a break is robust to the settings, not that the model is accurate.
+- **The data source is unofficial.** Yahoo Finance data isn't a licensed feed and can be rate-limited.
+- **Weeks follow observed closes.** Prices are aligned to UTC weeks using the last observed close, with no filled-in weekends. A study needs at least 20 weeks of returns.
+- **Correlation isn't causation,** and historical volatility isn't a forecast.
 
-1. Select one or more indices or cryptoassets, date range and BOCPD settings.
-2. Run the study: the app requests observed historical closing prices and independently reports failed providers.
-3. Examine posterior reset probabilities, sensitivity-stable candidate breaks, pairwise return correlations, trailing annualized volatility and temporal clusters of shared peaks.
-4. Export an attributed CSV for reproducibility.
-5. When a provider cannot supply data, upload a local `date,close` CSV. The local override never leaves the browser.
+## Next
 
-A 20-week return minimum applies before running a model. Market series are aligned to Sunday–Saturday UTC weeks using the last **observed** close, with no synthetic weekend fills.
+- Walk-forward evaluation, so results don't use future data
+- Other change-point models to compare against
+- Saved source snapshots, so a study can be rerun on exactly the same data
 
-### Data and methodological limitations
+Not financial advice.
 
-- Yahoo Finance chart data is an **unofficial** and potentially rate-limited data source, not a licensed feed. CoinGecko fallback requires `COINGECKO_DEMO_API_KEY` on the server and is limited to a one-year crypto window.
-- The cohort of five cryptoassets is fixed for research; it is not a current capitalization ranking.
-- Posterior reset probabilities are model conditional, not calibrated certainty about real-world events. Sensitivity agreement across 9 settings is **not** predictive accuracy.
-- The model estimates fixed observation variance using the entire return series and estimates its prior mean from the first observations, making the current study **retrospective** rather than leakage-free real-time prediction.
-- Pairwise correlation uses only common dated weekly returns and is not causal; annualized historical volatility is not a risk forecast.
-- The user’s original dissertation source data and verified assessment metrics are not present here. Nothing is represented as replicated dissertation findings.
-- The source adapter's rate limits and network availability depend on where Vercel runs. Users should validate data provenance before any academic publication.
+---
 
-## Production follow-up
-
-- Archive verified source snapshots and methodology-specific benchmark datasets.
-- Introduce walk-forward evaluation and alternate change-point models.
-- Add provider health monitoring, caching policy reviews and operational error budgets.
-- Add accessible, interactive event drill-down and automated visual regression tests.
-
-Built from [HuLaxx/BCPD](https://github.com/HuLaxx/BCPD). This is research software, **not financial advice**.
-
-
-## Workspace functionality (v1.1)
-
-BCPD One can save up to 30 **named research presets** in your browser (market identifiers, history window, hazard and posterior threshold). Apply them to restart a study or export the preset list as JSON. This is **local browser storage**, not cloud synchronization or user accounts. Imported CSV data is deliberately excluded from saved presets and exports.
-
-The research workbench now displays an **eight-observed-week diagnostic** before and after sensitivity-stable change-point candidates, including mean weekly return and annualized sample volatility. An event must have at least six observed weeks on each side to be displayed. These are descriptive differences, not calibrated event significance or trading signals.
-
-The history request pipeline limits concurrent upstream requests to three. The `GET /api/health` endpoint is an application heartbeat; it explicitly does not claim that external market-data providers are healthy.
-
-### Startup roadmap (not implemented)
-
-- Authentication, organization workspaces and permissioned cloud study storage
-- Licensed datasets and scheduled source snapshots, vendor terms and audit trails
-- Real-time notification policies, team review and collaborative research
-- Billing, subscription tiers and multi-tenant limits
-- Independent, genuinely out-of-sample model benchmarks
-
-These items require product and infrastructure decisions; the project does not claim they already work.
-
-## Inspect, document and export results
-
-- Select a loaded asset to inspect posterior reset probability, observed returns, and before/after summaries of stable shift candidates.
-- Export a CSV or a **versioned JSON research report** containing market identifiers, observed weekly closes and log returns, model probabilities, source labels, observation times, sensitivity parameters, and candidate peaks.
-- `/methodology` explains the statistical assumptions and why this is retrospective evidence, not a predictive trading system.
-- `/privacy` describes local storage and CSV processing. It does not claim to replace an organization-grade legal privacy policy.
-- `docs/ARCHITECTURE.md` details the build boundary, data/trust model, release checks and unimplemented multi-tenant features.
-
-**Important deployment status:** GitHub Action and Vercel previews still need a successful green build. Do not interpret commits in this branch as a production release.
+Built by [Rahul Khanke](https://portfolio.hulax.uk/) · [GitHub](https://github.com/HuLaxx) · [LinkedIn](https://www.linkedin.com/in/rahulkhanke/)
